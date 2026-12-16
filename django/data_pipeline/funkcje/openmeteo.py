@@ -6,8 +6,8 @@ import requests_cache
 from retry_requests import retry
 
 def fetch_and_save_raw_weather(
-    latitude: float = 52.52,
-    longitude: float = 13.41,
+    latitude: float = 51.77,
+    longitude: float = 19.46,
     start_date: str = "2024-06-14",
     end_date: str = "2026-10-05",
 ):

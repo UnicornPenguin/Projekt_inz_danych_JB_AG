@@ -42,7 +42,7 @@ def fetch_and_save_raw_pse(
 
     url = (
         f"https://api.raporty.pse.pl/api/{endpoint}"
-        f"?$filter={encoded_filter}&$first=500"
+        f"?$filter={encoded_filter}&$first=10000"
     )
 
     print(
@@ -114,15 +114,13 @@ def fetch_and_save_raw_pse(
     )
 
     print(
-        f"[EXTRACT] Zapisano dane RAW do: {raw_filepath}",
-        flush=True
-    )
-
-    print(
-        f"[EXTRACT] Czas pobierania PSE: "
-        f"{time.perf_counter() - start:.2f} s",
-        flush=True
-    )
+    f"[PSE] Strona {page}: "
+    f"pobrano {len(records)} rekordów. "
+    f"Łącznie: {len(all_records)}. "
+    f"Cache: {getattr(response, 'from_cache', False)}. "
+    f"Czas: {time.perf_counter() - start:.2f} s",
+    flush=True
+)
 
     return raw_filepath, df
 
