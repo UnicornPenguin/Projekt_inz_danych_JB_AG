@@ -1,49 +1,67 @@
-from datetime import datetime, timezone
+
 from pathlib import Path
+from urllib.parse import quote, urljoin
+import time
+
 import pandas as pd
 import requests_cache
 from retry_requests import retry
-from urllib.parse import quote
-
-# 1. Konfiguracja sesji
-cache_session = requests_cache.CachedSession('.cache_pse', expire_after=1800)
-retry_session = retry(cache_session, retries=5, backoff_factor=0.2)
-
-# 2. Zakres dat (dzisiaj i wczoraj)
 
 
-start_date = "2024-06-14"
-end_date = "2026-10-05"
+def fetch_and_save_raw_pse(
+    start_date: str = "2024-06-14",
+    end_date: str = "2026-10-05",
+):
+    """Pobieranie danych PSE i zapis do folderu raw."""
 
-#  endpoint API PSE 
-endpoint = "rce-pln"
+    start = time.perf_counter()
 
+    DATA_PIPELINE_DIR = Path(__file__).resolve().parent.parent
 
-filter_text = (
-    f"business_date ge '{start_date}' "
-    f"and business_date le '{end_date}'"
-)
+    #Konfiguracja sesji
+    cache_session = requests_cache.CachedSession(
+        str(DATA_PIPELINE_DIR / ".cache_pse"),
+        expire_after=-1
+    )
 
-encoded_filter = quote(filter_text, safe="'")
+    retry_session = retry(
+        cache_session,
+        retries=2,
+        backoff_factor=0.2
+    )
 
-url = (
-    f"https://api.raporty.pse.pl/api/{endpoint}"
-     f"?$filter={encoded_filter}&$first=500"
-)
+    #  API PSE
+    endpoint = "rce-pln"
 
-# params = {
-#     "from_dtime": yesterday,
-#     "to_dtime": today,
-# }
+    filter_text = (
+        f"business_date ge '{start_date}' "
+        f"and business_date le '{end_date}'"
+    )
 
-print(f"Pobieranie danych z API PSE ({endpoint})...")
+    encoded_filter = quote(filter_text, safe="'")
 
-all_records = []
-page = 1
+    url = (
+        f"https://api.raporty.pse.pl/api/{endpoint}"
+        f"?$filter={encoded_filter}&$first=500"
+    )
 
-try:
-    while url: #pętla po 500 rekordów
-        response = retry_session.get(url, timeout=60)
+    print(
+        f"[EXTRACT] Pobieranie danych PSE "
+        f"od {start_date} do {end_date}...",
+        flush=True
+    )
+
+    all_records = []
+    page = 1
+
+    #Pobieranie kolejnych stron danych
+    while url:
+
+        response = retry_session.get(
+            url,
+            timeout=(10, 30)
+        )
+
         response.raise_for_status()
 
         payload = response.json()
@@ -51,40 +69,69 @@ try:
 
         all_records.extend(records)
 
-        print(f"Strona {page}: pobrano {len(records)} rekordów")
-        print(f"Łącznie: {len(all_records)} rekordów")
+        print(
+            f"[PSE] Strona {page}: "
+            f"pobrano {len(records)} rekordów. "
+            f"Łącznie: {len(all_records)}",
+            flush=True
+        )
 
-        
-        next_link = payload.get("nextLink")
+        next_link = (
+            payload.get("nextLink")
+            or payload.get("@odata.nextLink")
+        )
 
         if next_link:
-            from urllib.parse import urljoin
             url = urljoin(response.url, next_link)
         else:
             break
 
         page += 1
 
+    # Tworzenie DataFrame
     df = pd.DataFrame(all_records)
 
-    print(f"\nSUKCES! Pobrano łącznie {len(df)} rekordów.")
+    if df.empty:
+        raise ValueError("API PSE nie zwróciło danych.")
+
+    print(
+        f"[EXTRACT] Pobrano {len(df)} rekordów PSE.",
+        flush=True
+    )
+
+    # Tworzenie folderu RAW
+    raw_dir = DATA_PIPELINE_DIR / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    raw_filepath = raw_dir / "pse_raw.json"
+
+    # Zapis danych do JSON
+    df.to_json(
+        raw_filepath,
+        orient="records",
+        date_format="iso",
+        indent=2
+    )
+
+    print(
+        f"[EXTRACT] Zapisano dane RAW do: {raw_filepath}",
+        flush=True
+    )
+
+    print(
+        f"[EXTRACT] Czas pobierania PSE: "
+        f"{time.perf_counter() - start:.2f} s",
+        flush=True
+    )
+
+    return raw_filepath, df
+
+
+if __name__ == "__main__":
+    sciezka, df = fetch_and_save_raw_pse()
+
+    print("\n--- Pierwsze 5 wierszy ---")
     print(df.head())
 
-except Exception as e:
-    print(f"Błąd: {e}")
-
-
-DATA_PIPELINE_DIR = Path(__file__).resolve().parent.parent
-raw_dir = DATA_PIPELINE_DIR / "raw"
-raw_dir.mkdir(parents=True, exist_ok=True)
-
-timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-raw_filename = f"pse_raw.json"
-raw_filepath = raw_dir / raw_filename
-
-df.to_json(
-    raw_filepath, orient="records", date_format="iso", indent=2
-)
-
-print(f"[EXTRACT] Zapisano surowe dane do: {raw_filepath}")
-
+    print("\n--- Ostatnie 5 wierszy ---")
+    print(df.tail())

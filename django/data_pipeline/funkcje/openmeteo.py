@@ -15,7 +15,7 @@ def fetch_and_save_raw_weather(
 
     #Konfiguracja sesji
     cache_session = requests_cache.CachedSession(
-        ".cache", expire_after=3600
+        ".cache", expire_after=-1
     )
     retry_session = retry(
         cache_session, retries=5, backoff_factor=0.2
