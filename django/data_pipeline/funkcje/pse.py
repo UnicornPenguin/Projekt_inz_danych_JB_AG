@@ -7,6 +7,7 @@ import pandas as pd
 import requests_cache
 from retry_requests import retry
 
+print(f'check {__name__}')
 
 def fetch_and_save_raw_pse(
     start_date: str = "2024-06-14",

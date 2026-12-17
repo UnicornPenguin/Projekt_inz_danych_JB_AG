@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import time
 
+print(f'check {__name__}')
 
 DATA_PIPELINE_DIR = Path(__file__).resolve().parent.parent
 

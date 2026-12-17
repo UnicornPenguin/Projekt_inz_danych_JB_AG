@@ -5,6 +5,8 @@ import pandas as pd
 import requests_cache
 from retry_requests import retry
 
+print(f'check {__name__}')
+
 def fetch_and_save_raw_weather(
     latitude: float = 51.77,
     longitude: float = 19.46,

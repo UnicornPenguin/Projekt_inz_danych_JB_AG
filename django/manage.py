@@ -3,6 +3,7 @@
 import os
 import sys
 
+print(f'check {__name__}')
 
 def main():
     """Run administrative tasks."""

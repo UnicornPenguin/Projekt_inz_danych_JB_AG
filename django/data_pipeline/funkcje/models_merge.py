@@ -1,6 +1,8 @@
 from pathlib import Path
 import pandas as pd
 
+print(f'check {__name__}')
+
 def run_merge_and_serving():
     # 1. Ścieżki do plików
     DATA_PIPELINE_DIR = Path(__file__).resolve().parent.parent
