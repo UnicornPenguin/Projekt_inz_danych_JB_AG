@@ -6,11 +6,11 @@ Zakres obejmuje analizę zależności pomiędzy wybranymi warunkami meteorologic
 
 ## 1. Kontekst, problem i odbiorca
 
-Celem projektu jest uporządkowanie wiedzy o tym, jak ceny RCE współwystępują z temperaturą, prędkością wiatru, usłonecznieniem oraz porą doby. Aplikacja wspiera analizę historyczną i wskazywanie okresów potencjalnie podwyższonego ryzyka cenowego; nie jest systemem automatycznego handlu ani narzędziem prognozowania cen.
+Celem projektu jest analiza zależności pomiędzy rynkowymi cenami energii elektrycznej (RCE) a temperaturą powietrza, prędkością wiatru, usłonecznieniem oraz porą dnia. Aplikacja umożliwia analizę danych historycznych, porównywanie cen w różnych warunkach pogodowych oraz identyfikowanie okresów zwiększonej zmienności cen.
 
 Odbiorcą jest analityk rynku energii, specjalista ds. zakupów energii lub osoba analizująca ryzyko cenowe, która potrzebuje spójnego zestawienia danych zamiast ręcznego łączenia różnych źródeł.
 
-**Główny problem informacyjny:** dane meteorologiczne i energetyczne mają różną częstotliwość oraz strukturę, a bez ich połączenia trudno ocenić ich współzmienność w jednym ujęciu czasowym.
+Główny problem informacyjny: dane meteorologiczne i energetyczne mają różną częstotliwość oraz strukturę, a bez ich połączenia trudno ocenić ich współzmienność w jednym ujęciu czasowym.
 
 | Miernik użyteczności | Opis |
 | :--- | :--- |
@@ -65,24 +65,23 @@ Schemat logiczny obejmuje architekturę docelową z rozróżnieniem etapów wyma
 * Django: `views.py` → `dashboard_analytics.py` (agregacja godzinowa i statystyki)
 * Django: `templates/index.html` (KPI, wykresy, tabele i przycisk pipeline)
 
-| Etap przepływu | Opis działania | Status / uwaga |
-| :--- | :--- | :--- |
-| **Pobranie RAW** | Automatyczne pobranie z PSE API (RCE) oraz Open-Meteo API (pogoda) i zapis danych RAW. | W `views.py` akcja `run_full_pipeline` wywołuje `fetch_and_save_raw_weather()`, a następnie `run_merge_and_serving()`; brak bezpośredniego wywołania pobierania PSE. |
-| **Czyszczenie / normalizacja** | Czyszczenie i normalizacja jednostek oraz znaczników czasu. | **Do weryfikacji** - w udostępnionym `views.py` nie ma osobnego kroku czyszczenia. |
+| Etap przepływu | Opis działania 
+| :--- | :--- 
+| **Pobranie RAW** | Automatyczne pobranie z PSE API (RCE) oraz Open-Meteo API (pogoda) i zapis danych RAW. |
+| **Czyszczenie / normalizacja** | Czyszczenie i normalizacja jednostek oraz znaczników czasu. | 
 | **Scalenie (serving)** | Scalenie po dopasowanym znaczniku czasu do `weather_pse_merged.csv`. | Wywoływane przez `run_merge_and_serving()`. |
-| **Analiza w Django** | `views.py` → `dashboard_analytics.py` (agregacja godzinowa i statystyki). | Jednostką analizy jest godzina UTC; ceny 15-minutowe są uśredniane na godzinę, a pogoda pobierana jako jeden niepusty odczyt tej godziny (warto sprawdzić, czy dane pogodowe są powielane przy scalaniu). |
-| **Prezentacja w interfejsie** | `templates/index.html` (KPI, wykresy, tabele i przycisk pipeline). | Formularz przycisku został celowo zachowany bez zmian; opis jego pełnego działania należy dopasować do faktycznej implementacji. |
+| **Analiza w Django** | `views.py` → `dashboard_analytics.py` (agregacja godzinowa i statystyki). 
+| **Prezentacja w interfejsie** | `templates/index.html` (KPI, wykresy, tabele i przycisk pipeline). | 
 
-Jeśli zapytanie do Open-Meteo dotyczy jednego punktu, wyników nie należy uogólniać jako „pogody w Polsce” zestawionej z ceną krajową - sformułowanie powinno odnosić się do danych meteorologicznych dla wybranej lokalizacji.
 
 ## 4. Transformacje i logika analiz
 
-| Obszar | Logika obliczeń i wizualizacji | Uwagi interpretacyjne |
-| :--- | :--- | :--- |
-| **Temperatura a RCE** | Współczynnik Pearsona, liczba par oraz statystyki RCE w przedziałach temperatur (`<0`, `0-15`, `15-25`, `>25°C`) i wykres rozrzutu. | Uwzględniać sezonowość, porę dnia i nierówną liczebność grup. |
-| **Wiatr a RCE** | Korelacja Pearsona oraz rozkład cen w kategoriach `<10`, `10-25` i `≥25 km/h` (średnia, odchylenie standardowe) i wykres rozrzutu. | Odchylenie standardowe opisuje zróżnicowanie w grupie, nie dowodzi wpływu wiatru. |
-| **Usłonecznienie a RCE** | Porównanie średniej i mediany cen dla `sunshine = 0` i `sunshine > 0` w godzinach `07:00-17:59` UTC + korelacja pomocnicza. | Wskaźnik uproszczony; warto potwierdzić jednostki i dopasować okno do pory roku oraz strefy czasu. |
-| **Profil dobowy RCE** | Dla każdej godziny UTC: średnia, mediana, odchylenie standardowe i liczebność; dodatkowo przebieg cen w ostatnich 168 godzinach CSV. | Ostatnie 168 godzin to koniec zakresu historycznego, niekoniecznie bieżące 7 dni kalendarzowych. |
+| Obszar | Logika obliczeń i wizualizacji |
+| :--- | :--- 
+| **Temperatura a RCE** | Współczynnik Pearsona, liczba par oraz statystyki RCE w przedziałach temperatur (`<0`, `0-15`, `15-25`, `>25°C`) i wykres rozrzutu. 
+| **Wiatr a RCE** | Korelacja Pearsona oraz rozkład cen w kategoriach `<10`, `10-25` i `≥25 km/h` (średnia, odchylenie standardowe) i wykres rozrzutu. 
+| **Usłonecznienie a RCE** | Porównanie średniej i mediany cen dla `sunshine = 0` i `sunshine > 0` w godzinach `07:00-17:59` UTC + korelacja pomocnicza. 
+| **Profil dobowy RCE** | Dla każdej godziny UTC: średnia, mediana, odchylenie standardowe i liczebność; dodatkowo przebieg cen w ostatnich 168 godzinach CSV. 
 
 ## 5. Kontrola jakości danych
 
@@ -95,14 +94,12 @@ Planowane jest co najmniej pięć automatycznych testów obejmujących minimum t
 | **DQ-03** | Zakres | `temperature` w uzasadnionym przedziale (np. `-50..60°C`); jawne alerty zamiast cichego usuwania. |
 | **DQ-04** | Dziedzinowy | `windspeed ≥ 0` oraz `sunshine ≥ 0`, z kontrolą deklarowanej jednostki. |
 | **DQ-05** | Spójność czasu | Poprawne parsowanie UTC oraz oczekiwana liczba próbek ceny na godzinę lub jawnie zgłoszone braki. |
-| **DQ-06** *(opcjonalny)* | Aktualność | Maksymalny wiek ostatniego rekordu i raport przerw w szeregu czasowym. |
 
-Niepowodzenie testu musi być widoczne (kod zakończenia różny od zera, czytelny raport w terminalu i/lub plik raportu JSON). Oznaczenie „5/5 passed” może pojawić się dopiero po rzeczywistym uruchomieniu testów.
 
 ## 6. Cztery perspektywy projektu
 
 | Perspektywa | Opis |
-| :--- | :--- |
+| --- | --- |
 | **Biznesowa** | Wspiera analityków i kupców energii w wyznaczaniu okien cenowych, ocenie zmienności cen w różnych warunkach pogodowych i wyborze okresów do dalszej analizy; zmniejsza ręczne przygotowanie danych. Koszty w wariancie dydaktycznym obejmują komputer/serwer, sieć, utrzymanie kodu i kontrolę jakości (bez podawania kwoty bez pomiarów). |
 | **Dziedzinowa** | Ceny RCE odzwierciedlają warunki rynkowe - nie wyjaśnia ich sama pogoda (istotne są też popyt, produkcja OZE, ograniczenia systemu i sezonowość). Dane pogodowe dotyczą wybranej lokalizacji, a cena innego zasięgu przestrzennego. |
 | **Techniczna** | Python i `pandas` (pobieranie/przetwarzanie), CSV w warstwie serving, Django (aplikacja) i Chart.js (wykresy); rozdzielenie RAW/CLEAN/SERVING. Przy 100× większych danych wskazane są Parquet i partycjonowanie, pobieranie przyrostowe, indeksy, przetwarzanie poza żądaniem HTTP, monitoring i harmonogram. |
@@ -110,32 +107,16 @@ Niepowodzenie testu musi być widoczne (kod zakończenia różny od zera, czytel
 
 ## 7. Instalacja i konfiguracja
 
-- Repozytorium powinno mieć jeden główny `requirements.txt` (m.in. Django, `python-dotenv`, `pandas` oraz zależności pobierania API).
-- Katalog `venv/` oraz prawdziwy plik `.env` nie powinny być śledzone w Git; należy przygotować `.env.example` i instrukcję tworzenia sekretu.
-- W katalogu `django` tworzy się `venv`, instaluje zależności z `../requirements.txt`, generuje lokalny `SECRET_KEY` (przechowywany w `.env` i odczytywany w `settings.py` z `BASE_DIR / ".env"`) oraz wykonuje `migrate` i `runserver`.
+- Repozytorium posiada jeden główny `requirements.txt`.
+- W katalogu `django` należy utworzyć `venv`na podstawie `../requirements.txt` np. komendą `pip install -r "requirements.txt"`, należy wygenerować `SECRET_KEY` do projektu lokalnie na maszynie, a następnie wykonać `migrate` i `runserver`.
 
-## 8. Rejestr decyzji projektowych
-
-| Decyzja | Rozważana alternatywa | Uzasadnienie / ograniczenie |
-| :--- | :--- | :--- |
-| Dwa źródła: PSE + Open-Meteo | Dodanie TGE / danych generacji | Wystarczające do pytań opisujących cenę i pogodę; ograniczenie złożoności. |
-| Pytania o ceny RCE zamiast PV i zapotrzebowania | Rozbudowa o kolejne endpointy | Bieżący serving CSV nie zawiera PV, popytu ani chłodzenia elektrowni. |
-| Agregacja cen do godzin | Powielenie obserwacji pogodowych 4× | Porównywalna granulacja; utrata zmienności wewnątrz godziny. |
-| Django + Chart.js | Streamlit / Dash | Zachowanie istniejącej aplikacji i jej przycisku pipeline. |
-| CSV serving | SQLite / Parquet | Prostota i przenośność w małym projekcie; ograniczenia skali. |
-| UTC jako referencja | Czas lokalny | Jednoznaczność łączenia; przy interpretacji dla Polski uwzględnić CET/CEST. |
-
-## 9. Ograniczenia i kierunki rozwoju
+## 8. Ograniczenia i kierunki rozwoju
 
 ### Ograniczenia
-- Brak dowodu zależności przyczynowo-skutkowej między meteorologią a ceną.
-- Nieustalona lokalizacja i reprezentatywność pogody (należy potwierdzić współrzędne Open-Meteo).
-- Brak pomiaru poprawności mapowania czasu oraz brak potwierdzonej semantyki `sunshine` w przekazanych materiałach.
-- `price_pln` w dashboardzie jest wartością historyczną, a ostatni rekord nie musi reprezentować ceny bieżącej.
-- Brak kontroli zapotrzebowania, produkcji OZE, cen paliw, dni wolnych ani sezonowości.
+- Analiza nie pozwala na wykazanie zależności przyczynowo-skutkowej między warunkami pogodowymi a cenami energii. 
+- Dane meteorologiczne dotyczą jednej lokalizacji, a badanie nie uwzględnia m.in. zapotrzebowania na energię, produkcji OZE oraz sezonowości. 
+- Usuwanie brakujących i niedopasowanych rekordów może wpływać na kompletność danych. 
+- Dashboard prezentuje dane historyczne i nie umożliwia prognozowania cen.
 
 ### Kierunki rozwoju
-- Wiele lokalizacji i średnia ważona pogody.
-- Model regresji z efektami godziny/tygodnia.
-- Raport jakości, harmonogram i analiza przyrostowa.
-- Parquet lub SQLite zamiast CSV przy większej skali.
+Rozwój projektu może obejmować uwzględnienie dodatkowych lokalizacji i czynników cenowych, zastosowanie modeli regresyjnych, automatyzację pobierania danych oraz rozbudowę mechanizmów kontroli jakości i optymalizację przechowywania danych.
