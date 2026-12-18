@@ -83,7 +83,7 @@ Pozostałe pola obecne w CSV (m.in. `rain`, `snowfall`, `apparent_temperature`, 
 
 ## 5. Kontrola jakości danych
 
-Planowane jest co najmniej pięć automatycznych testów obejmujących minimum trzy rodzaje reguł (kryteria do wdrożenia, niepotwierdzone jako wykonane):
+Planowane jest co najmniej pięć automatycznych testów:
 
 | Test | Rodzaj reguły | Warunek |
 | :--- | :--- | :--- |
