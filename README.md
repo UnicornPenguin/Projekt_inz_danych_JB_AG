@@ -51,11 +51,11 @@ Pozostałe pola obecne w CSV (m.in. `rain`, `snowfall`, `apparent_temperature`, 
 
 ### Źródła
 
-1. **PSE** - dane cenowe RCE (`price_pln`, `dtime_utc`, metadane okresów); wymaga potwierdzenia dokumentacji endpointu i semantyki przedziału czasu.
-2. **Open-Meteo** - dane pogodowe (`temperature`, `windspeed`, `sunshine` oraz pomocniczo `rain`, `snowfall`, `apparent_temperature`); wymaga potwierdzenia lokalizacji, jednostek, strefy czasowej i parametrów API.
-3. **Plik serving CSV** - `data_pipeline/serving/weather_pse_merged.csv` (wskazane ok. 81 021 wierszy do ponownej weryfikacji po uruchomieniu potoku).
+1. **PSE** - dane cenowe RCE (`price_pln`, `dtime_utc`, metadane okresów).
+2. **Open-Meteo** - dane pogodowe (`temperature`, `windspeed`, `sunshine` oraz pomocniczo `rain`, `snowfall`, `apparent_temperature`).
+3. **Plik serving CSV** - `data_pipeline/serving/weather_pse_merged.csv` ( ok. 81 000 wierszy ).
 
-## 3. Architektura i przepływ danych
+## 3. Architektura i przepływ danychS
 
 * **PSE API (RCE) + Open-Meteo API (pogoda)** → automatyczne pobranie i zapis danych RAW
 * czyszczenie / normalizacja jednostek i znaczników czasu 
