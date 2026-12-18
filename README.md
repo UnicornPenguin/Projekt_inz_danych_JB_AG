@@ -23,7 +23,7 @@ Główny problem informacyjny: dane meteorologiczne i energetyczne mają różn�
 
 Wszystkie pytania są opisowe - korelacja nie jest dowodem przyczynowości. W P3 analizuje się obecność lub brak usłonecznienia, a nie bezpośrednio produkcję fotowoltaiczną.
 
-| Nr | Pytanie badawcze | Metoda i oczekiwany wynik |
+| Nr | Pytanie badawcze | Metoda |
 | :--- | :--- | :--- |
 | **P1** | W jakim stopniu temperatura powietrza jest powiązana ze zmianami cen RCE? |  średnia, mediana i liczba godzin w przedziałach temperatur: poniżej 0°C, 0–15°C, 15–25°C, powyżej 25°C; wykres rozrzutu. |
 | **P2** | Jaka jest zależność między prędkością wiatru a poziomem i zmiennością cen RCE? | średnia i odchylenie standardowe cen w kategoriach prędkości wiatru; wykres rozrzutu. |
@@ -34,7 +34,7 @@ Wszystkie pytania są opisowe - korelacja nie jest dowodem przyczynowości. W P3
 
 ### Zmienne i pola analityczne
 
-| Pole / zmienna | Znaczenie | Źródło lub przekształcenie |
+| Zmienna | Znaczenie | Źródło lub przekształcenie |
 | :--- | :--- | :--- |
 | `dtime_utc` | Znacznik czasu przedziału ceny | PSE; preferowany czas w module analitycznym. |
 | `date` | Znacznik czasu pogody | Open-Meteo; możliwy czas alternatywny. |
@@ -57,10 +57,8 @@ Pozostałe pola obecne w CSV (m.in. `rain`, `snowfall`, `apparent_temperature`, 
 
 ## 3. Architektura i przepływ danych
 
-Schemat logiczny obejmuje architekturę docelową z rozróżnieniem etapów wymagających weryfikacji:
-
 * **PSE API (RCE) + Open-Meteo API (pogoda)** → automatyczne pobranie i zapis danych RAW
-* czyszczenie / normalizacja jednostek i znaczników czasu **[DO WERYFIKACJI]**
+* czyszczenie / normalizacja jednostek i znaczników czasu 
 * scalenie po dopasowanym znaczniku czasu → `weather_pse_merged.csv`
 * Django: `views.py` → `dashboard_analytics.py` (agregacja godzinowa i statystyki)
 * Django: `templates/index.html` (KPI, wykresy, tabele i przycisk pipeline)
@@ -78,8 +76,8 @@ Schemat logiczny obejmuje architekturę docelową z rozróżnieniem etapów wyma
 
 | Obszar | Logika obliczeń i wizualizacji |
 | :--- | :--- 
-| **Temperatura a RCE** | Współczynnik Pearsona, liczba par oraz statystyki RCE w przedziałach temperatur (`<0`, `0-15`, `15-25`, `>25°C`) i wykres rozrzutu. 
-| **Wiatr a RCE** | Korelacja Pearsona oraz rozkład cen w kategoriach `<10`, `10-25` i `≥25 km/h` (średnia, odchylenie standardowe) i wykres rozrzutu. 
+| **Temperatura a RCE** | Liczba par oraz statystyki RCE w przedziałach temperatur (`<0`, `0-15`, `15-25`, `>25°C`) i wykres rozrzutu. 
+| **Wiatr a RCE** | Rozkład cen w kategoriach `<10`, `10-25` i `≥25 km/h` (średnia, odchylenie standardowe) i wykres rozrzutu. 
 | **Usłonecznienie a RCE** | Porównanie średniej i mediany cen dla `sunshine = 0` i `sunshine > 0` w godzinach `07:00-17:59` UTC + korelacja pomocnicza. 
 | **Profil dobowy RCE** | Dla każdej godziny UTC: średnia, mediana, odchylenie standardowe i liczebność; dodatkowo przebieg cen w ostatnich 168 godzinach CSV. 
 
@@ -91,7 +89,7 @@ Planowane jest co najmniej pięć automatycznych testów obejmujących minimum t
 | :--- | :--- | :--- |
 | **DQ-01** | Kompletność | Brak pustych `dtime_utc` i `price_pln` w rekordach przeznaczonych do serving. |
 | **DQ-02** | Unikalność / integralność | Brak duplikatów znacznika czasu + identyfikatora przedziału ceny po ustaleniu właściwego klucza. |
-| **DQ-03** | Zakres | `temperature` w uzasadnionym przedziale (np. `-50..60°C`); jawne alerty zamiast cichego usuwania. |
+| **DQ-03** | Zakres | `temperature` w uzasadnionym przedziale (np. `-50..60°C`). |
 | **DQ-04** | Dziedzinowy | `windspeed ≥ 0` oraz `sunshine ≥ 0`, z kontrolą deklarowanej jednostki. |
 | **DQ-05** | Spójność czasu | Poprawne parsowanie UTC oraz oczekiwana liczba próbek ceny na godzinę lub jawnie zgłoszone braki. |
 
