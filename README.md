@@ -25,8 +25,8 @@ Wszystkie pytania są opisowe - korelacja nie jest dowodem przyczynowości. W P3
 
 | Nr | Pytanie badawcze | Metoda i oczekiwany wynik |
 | :--- | :--- | :--- |
-| **P1** | W jakim stopniu temperatura powietrza jest powiązana ze zmianami cen RCE? | Korelacja Pearsona; średnia, mediana i liczba godzin w przedziałach temperatur: poniżej 0°C, 0–15°C, 15–25°C, powyżej 25°C; wykres rozrzutu. |
-| **P2** | Jaka jest zależność między prędkością wiatru a poziomem i zmiennością cen RCE? | Korelacja Pearsona; średnia i odchylenie standardowe cen w kategoriach prędkości wiatru; wykres rozrzutu. |
+| **P1** | W jakim stopniu temperatura powietrza jest powiązana ze zmianami cen RCE? |  średnia, mediana i liczba godzin w przedziałach temperatur: poniżej 0°C, 0–15°C, 15–25°C, powyżej 25°C; wykres rozrzutu. |
+| **P2** | Jaka jest zależność między prędkością wiatru a poziomem i zmiennością cen RCE? | średnia i odchylenie standardowe cen w kategoriach prędkości wiatru; wykres rozrzutu. |
 | **P3** | Czy poziom usłonecznienia jest związany z występowaniem okresów obniżonych cen RCE? | Porównanie średniej i mediany cen dla godzin z `sunshine = 0` oraz `sunshine > 0` w przyjętym oknie dziennym; korelacja pomocnicza. |
 | **P4** | Jak zmieniają się poziom i zmienność cen RCE w zależności od godziny doby? | Profil dobowy UTC (średnia, mediana, odchylenie standardowe, liczebność) oraz przebieg cen w ostatnich 168 godzinach danych. |
 
