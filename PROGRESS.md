@@ -42,7 +42,7 @@ Uporządkowaliśmy cel projektu, mierniki użyteczności oraz cztery opisowe pyt
 W `views.py` akcja `run_full_pipeline` wywołuje `fetch_and_save_raw_weather()`, a następnie `run_merge_and_serving()`. Bezpośrednie wywołanie pobierania PSE oraz osobny krok czyszczenia i normalizacji wymagają weryfikacji w potoku.
 
 ### Konfiguracja środowiska
-Przygotowaliśmy konfigurację opartą o główny plik `requirements.txt` (m.in. Django, `python-dotenv`, `pandas`, zależności API), lokalny `.env` odczytywany w `settings.py` z `BASE_DIR / ".env"`, szablon `.env.example` oraz wykluczenie `venv/` i `.env` z Git.
+Przygotowaliśmy konfigurację opartą o główny plik `requirements.txt` (m.in. Django, `python-dotenv`, `pandas`, zależności API), lokalny `.env` odczytywany w `settings.py` z `BASE_DIR / ".env"` oraz wykluczenie `venv/` i `.env` z Git.
 
 ---
 
