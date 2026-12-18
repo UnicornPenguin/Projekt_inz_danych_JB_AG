@@ -98,10 +98,10 @@ Planowane jest co najmniej pięć automatycznych testów:
 
 | Perspektywa | Opis |
 | --- | --- |
-| **Biznesowa** | Wspiera analityków i kupców energii w wyznaczaniu okien cenowych, ocenie zmienności cen w różnych warunkach pogodowych i wyborze okresów do dalszej analizy; zmniejsza ręczne przygotowanie danych. Koszty w wariancie dydaktycznym obejmują komputer/serwer, sieć, utrzymanie kodu i kontrolę jakości (bez podawania kwoty bez pomiarów). |
-| **Dziedzinowa** | Ceny RCE odzwierciedlają warunki rynkowe - nie wyjaśnia ich sama pogoda (istotne są też popyt, produkcja OZE, ograniczenia systemu i sezonowość). Dane pogodowe dotyczą wybranej lokalizacji, a cena innego zasięgu przestrzennego. |
-| **Techniczna** | Python i `pandas` (pobieranie/przetwarzanie), CSV w warstwie serving, Django (aplikacja) i Chart.js (wykresy); rozdzielenie RAW/CLEAN/SERVING. Przy 100× większych danych wskazane są Parquet i partycjonowanie, pobieranie przyrostowe, indeksy, przetwarzanie poza żądaniem HTTP, monitoring i harmonogram. |
-| **Prawna i etyczna** | Należy sprawdzić warunki korzystania i oznaczania źródeł PSE oraz Open-Meteo, limity API i zasady dalszego udostępniania. W pokazanych kolumnach nie ma oczywistych danych osobowych. Autorzy odpowiadają za definicje, testy i interpretację (m.in. unikanie mylenia korelacji z przyczynowością i błędu lokalizacji). |
+| **Biznesowa** | Wspiera analityków i kupców energii w wyznaczaniu okien cenowych, ocenie zmienności cen w różnych warunkach pogodowych i wyborze okresów do dalszej analizy; zmniejsza ręczne przygotowanie danych. Koszty w wariancie dydaktycznym obejmują komputer/serwer, sieć, utrzymanie kodu i kontrolę jakości. |
+| **Dziedzinowa** | Ceny RCE odzwierciedlają warunki rynkowe. Dane pogodowe dotyczą wybranej lokalizacji, a cena innego zasięgu przestrzennego. |
+| **Techniczna** | Python i `pandas` (pobieranie/przetwarzanie), CSV w warstwie serving, Django (aplikacja); rozdzielenie RAW/CLEAN/SERVING. |
+| **Prawna i etyczna** |Projekt wykorzystuje publicznie dostępne dane PSE i Open-Meteo, niezawierające danych osobowych. Wyniki analiz mają charakter informacyjny i nie stanowią podstawy do prognozowania cen energii. |
 
 ## 7. Instalacja i konfiguracja
 
